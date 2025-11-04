@@ -168,6 +168,11 @@
 // HIP
 #elif defined(__HIP__)
 #	define GLM_COMPILER GLM_COMPILER_HIP
+// ROCm
+#elif defined(__ROCM__)
+#	define GLM_COMPILER GLM_COMPILER_HIP
+#	define GLM_ARCH_AMDGPU_BIT (0x02000000)
+#	define GLM_ARCH_AMDGPU (GLM_ARCH_AMDGPU_BIT | GLM_ARCH_SIMD_BIT)
 
 // Clang
 #elif defined(__clang__)
@@ -436,6 +441,9 @@
 #	include <emmintrin.h>
 #elif GLM_ARCH & GLM_ARCH_NEON_BIT
 #	include "neon.h"
+#elif GLM_ARCH & GLM_ARCH_AMDGPU_BIT
+#	include <hip/hip_runtime.h>
+#	include <hip/hip_vector_types.h>
 #endif//GLM_ARCH
 
 #if GLM_ARCH & GLM_ARCH_SSE2_BIT
@@ -466,4 +474,9 @@
 	typedef float32x4_t			glm_f32vec4;
 	typedef int32x4_t			glm_i32vec4;
 	typedef uint32x4_t			glm_u32vec4;
+#elif GLM_ARCH & GLM_ARCH_AMDGPU_BIT
+	typedef float4				glm_f32vec4;
+	typedef int4				glm_i32vec4;
+	typedef uint4				glm_u32vec4;
+	typedef double4				glm_f64vec4;
 #endif

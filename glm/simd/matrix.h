@@ -1037,4 +1037,201 @@ GLM_FUNC_QUALIFIER void glm_mat4_outerProduct(__m128 const& c, __m128 const& r, 
 	out[3] = _mm_mul_ps(c, _mm_shuffle_ps(r, r, _MM_SHUFFLE(3, 3, 3, 3)));
 }
 
+#elif GLM_ARCH & GLM_ARCH_AMDGPU_BIT
+
+GLM_FUNC_QUALIFIER void glm_mat4_matrixCompMult(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
+{
+	out[0] = in1[0] * in2[0];
+	out[1] = in1[1] * in2[1];
+	out[2] = in1[2] * in2[2];
+	out[3] = in1[3] * in2[3];
+}
+
+GLM_FUNC_QUALIFIER void glm_mat4_add(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
+{
+	out[0] = in1[0] + in2[0];
+	out[1] = in1[1] + in2[1];
+	out[2] = in1[2] + in2[2];
+	out[3] = in1[3] + in2[3];
+}
+
+GLM_FUNC_QUALIFIER void glm_mat4_sub(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
+{
+	out[0] = in1[0] - in2[0];
+	out[1] = in1[1] - in2[1];
+	out[2] = in1[2] - in2[2];
+	out[3] = in1[3] - in2[3];
+}
+
+GLM_FUNC_QUALIFIER glm_vec4 glm_mat4_mul_vec4(glm_vec4 const m[4], glm_vec4 v)
+{
+	glm_f32vec4 v0 = glm_vec4_swizzle_xyzw(v);
+	v0.x = v.x;
+	v0.y = v.x;
+	v0.z = v.x;
+	v0.w = v.x;
+	
+	glm_f32vec4 v1 = glm_vec4_swizzle_xyzw(v);
+	v1.x = v.y;
+	v1.y = v.y;
+	v1.z = v.y;
+	v1.w = v.y;
+	
+	glm_f32vec4 v2 = glm_vec4_swizzle_xyzw(v);
+	v2.x = v.z;
+	v2.y = v.z;
+	v2.z = v.z;
+	v2.w = v.z;
+	
+	glm_f32vec4 v3 = glm_vec4_swizzle_xyzw(v);
+	v3.x = v.w;
+	v3.y = v.w;
+	v3.z = v.w;
+	v3.w = v.w;
+	
+	glm_f32vec4 m0 = m[0] * v0;
+	glm_f32vec4 m1 = m[1] * v1;
+	glm_f32vec4 m2 = m[2] * v2;
+	glm_f32vec4 m3 = m[3] * v3;
+	
+	glm_f32vec4 a0 = m0 + m1;
+	glm_f32vec4 a1 = m2 + m3;
+	glm_f32vec4 a2 = a0 + a1;
+	
+	return a2;
+}
+
+GLM_FUNC_QUALIFIER glm_vec4 glm_vec4_mul_mat4(glm_vec4 v, glm_vec4 const m[4])
+{
+	glm_f32vec4 i0 = m[0];
+	glm_f32vec4 i1 = m[1];
+	glm_f32vec4 i2 = m[2];
+	glm_f32vec4 i3 = m[3];
+	
+	glm_f32vec4 m0 = v * i0;
+	glm_f32vec4 m1 = v * i1;
+	glm_f32vec4 m2 = v * i2;
+	glm_f32vec4 m3 = v * i3;
+	
+	glm_f32vec4 a0 = m0 + m1;
+	glm_f32vec4 a1 = m2 + m3;
+	glm_f32vec4 f2 = a0 + a1;
+	
+	return f2;
+}
+
+GLM_FUNC_QUALIFIER void glm_mat4_mul(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
+{
+	for (int i = 0; i < 4; ++i)
+	{
+		glm_f32vec4 e = in2[i];
+		glm_f32vec4 e0 = glm_vec4_swizzle_xyzw(e);
+		e0.x = e.x;
+		e0.y = e.x;
+		e0.z = e.x;
+		e0.w = e.x;
+		
+		glm_f32vec4 e1 = glm_vec4_swizzle_xyzw(e);
+		e1.x = e.y;
+		e1.y = e.y;
+		e1.z = e.y;
+		e1.w = e.y;
+		
+		glm_f32vec4 e2 = glm_vec4_swizzle_xyzw(e);
+		e2.x = e.z;
+		e2.y = e.z;
+		e2.z = e.z;
+		e2.w = e.z;
+		
+		glm_f32vec4 e3 = glm_vec4_swizzle_xyzw(e);
+		e3.x = e.w;
+		e3.y = e.w;
+		e3.z = e.w;
+		e3.w = e.w;
+		
+		glm_f32vec4 m0 = in1[0] * e0;
+		glm_f32vec4 m1 = in1[1] * e1;
+		glm_f32vec4 m2 = in1[2] * e2;
+		glm_f32vec4 m3 = in1[3] * e3;
+		
+		glm_f32vec4 a0 = m0 + m1;
+		glm_f32vec4 a1 = m2 + m3;
+		glm_f32vec4 a2 = a0 + a1;
+		
+		out[i] = a2;
+	}
+}
+
+GLM_FUNC_QUALIFIER void glm_mat4_transpose(glm_vec4 const in[4], glm_vec4 out[4])
+{
+	out[0].x = in[0].x;
+	out[0].y = in[1].x;
+	out[0].z = in[2].x;
+	out[0].w = in[3].x;
+	
+	out[1].x = in[0].y;
+	out[1].y = in[1].y;
+	out[1].z = in[2].y;
+	out[1].w = in[3].y;
+	
+	out[2].x = in[0].z;
+	out[2].y = in[1].z;
+	out[2].z = in[2].z;
+	out[2].w = in[3].z;
+	
+	out[3].x = in[0].w;
+	out[3].y = in[1].w;
+	out[3].z = in[2].w;
+	out[3].w = in[3].w;
+}
+
+GLM_FUNC_QUALIFIER void glm_mat3_transpose(glm_vec4 const in[3], glm_vec4 out[3])
+{
+	out[0].x = in[0].x;
+	out[0].y = in[1].x;
+	out[0].z = in[2].x;
+	
+	out[1].x = in[0].y;
+	out[1].y = in[1].y;
+	out[1].z = in[2].y;
+	
+	out[2].x = in[0].z;
+	out[2].y = in[1].z;
+	out[2].z = in[2].z;
+}
+
+GLM_FUNC_QUALIFIER void glm_mat4_outerProduct(glm_vec4 const& c, glm_vec4 const& r, glm_vec4 out[4])
+{
+	glm_f32vec4 r0 = glm_vec4_swizzle_xyzw(r);
+	r0.x = r.x;
+	r0.y = r.x;
+	r0.z = r.x;
+	r0.w = r.x;
+	
+	glm_f32vec4 r1 = glm_vec4_swizzle_xyzw(r);
+	r1.x = r.y;
+	r1.y = r.y;
+	r1.z = r.y;
+	r1.w = r.y;
+	
+	glm_f32vec4 r2 = glm_vec4_swizzle_xyzw(r);
+	r2.x = r.z;
+	r2.y = r.z;
+	r2.z = r.z;
+	r2.w = r.z;
+	
+	glm_f32vec4 r3 = glm_vec4_swizzle_xyzw(r);
+	r3.x = r.w;
+	r3.y = r.w;
+	r3.z = r.w;
+	r3.w = r.w;
+	
+	out[0] = c * r0;
+	out[1] = c * r1;
+	out[2] = c * r2;
+	out[3] = c * r3;
+}
+
+#endif//GLM_ARCH & GLM_ARCH_AMDGPU_BIT
+
 #endif//GLM_ARCH & GLM_ARCH_SSE2_BIT
