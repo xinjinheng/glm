@@ -4,6 +4,77 @@
 #pragma once
 
 #include "platform.h"
+#include <cstddef>
+#include <stdexcept>
+#include <cassert>
+#include "../ext/error_handling.hpp"
+
+#ifdef GLM_FORCE_MESSAGES
+#	include <iostream>
+#endif
+
+namespace glm
+{
+namespace detail
+{
+namespace simd
+{
+	// Pointer validity check
+	GLM_FUNC_QUALIFIER bool is_pointer_valid(void const* ptr)
+	{
+		return ptr != nullptr;
+	}
+
+	// Alignment check
+	GLM_FUNC_QUALIFIER bool is_aligned(void const* ptr, std::size_t alignment)
+	{
+		return (reinterpret_cast<std::uintptr_t>(ptr) % alignment) == 0;
+	}
+
+	// Pointer validation function
+	GLM_FUNC_QUALIFIER void validate_pointer(void const* ptr, std::size_t alignment = 16)
+	{
+		if (!is_pointer_valid(ptr))
+		{
+#ifdef GLM_FORCE_MESSAGES
+			std::cerr << "GLM ERROR: Null pointer detected in SIMD operation" << std::endl;
+#endif
+			throw iterators::null_pointer("Null pointer detected in SIMD operation");
+		}
+
+		if (!is_aligned(ptr, alignment))
+		{
+#ifdef GLM_FORCE_MESSAGES
+			std::cerr << "GLM ERROR: Misaligned pointer detected in SIMD operation. Expected alignment: " << alignment << " bytes" << std::endl;
+#endif
+			throw iterators::misaligned_pointer("Misaligned pointer detected in SIMD operation");
+		}
+	}
+
+	// Safe pointer dereference with validation
+	template<typename T>
+	GLM_FUNC_QUALIFIER T const* safe_ptr(T const* ptr, std::size_t alignment = 16)
+	{
+		validate_pointer(ptr, alignment);
+		return ptr;
+	}
+
+	// Safe pointer dereference with validation for write operations
+	template<typename T>
+	GLM_FUNC_QUALIFIER T* safe_ptr(T* ptr, std::size_t alignment = 16)
+	{
+		validate_pointer(ptr, alignment);
+		return ptr;
+	}
+
+	// Predefined static empty vector for error cases
+	static const glm_f32vec4 empty_vec4 = _mm_setzero_ps();
+
+} // namespace simd
+} // namespace detail
+}
+
+
 
 #if GLM_ARCH & GLM_ARCH_SSE2_BIT
 
