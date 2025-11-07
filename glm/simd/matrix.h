@@ -9,6 +9,11 @@
 
 GLM_FUNC_QUALIFIER void glm_mat4_matrixCompMult(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
 {
+	// Validate input pointers
+	glm::detail::simd::validate_pointer(in1, 16);
+	glm::detail::simd::validate_pointer(in2, 16);
+	glm::detail::simd::validate_pointer(out, 16);
+
 	out[0] = _mm_mul_ps(in1[0], in2[0]);
 	out[1] = _mm_mul_ps(in1[1], in2[1]);
 	out[2] = _mm_mul_ps(in1[2], in2[2]);
@@ -17,6 +22,11 @@ GLM_FUNC_QUALIFIER void glm_mat4_matrixCompMult(glm_vec4 const in1[4], glm_vec4 
 
 GLM_FUNC_QUALIFIER void glm_mat4_add(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
 {
+	// Validate input pointers
+	glm::detail::simd::validate_pointer(in1, 16);
+	glm::detail::simd::validate_pointer(in2, 16);
+	glm::detail::simd::validate_pointer(out, 16);
+
 	out[0] = _mm_add_ps(in1[0], in2[0]);
 	out[1] = _mm_add_ps(in1[1], in2[1]);
 	out[2] = _mm_add_ps(in1[2], in2[2]);
@@ -25,6 +35,11 @@ GLM_FUNC_QUALIFIER void glm_mat4_add(glm_vec4 const in1[4], glm_vec4 const in2[4
 
 GLM_FUNC_QUALIFIER void glm_mat4_sub(glm_vec4 const in1[4], glm_vec4 const in2[4], glm_vec4 out[4])
 {
+	// Validate input pointers
+	glm::detail::simd::validate_pointer(in1, 16);
+	glm::detail::simd::validate_pointer(in2, 16);
+	glm::detail::simd::validate_pointer(out, 16);
+
 	out[0] = _mm_sub_ps(in1[0], in2[0]);
 	out[1] = _mm_sub_ps(in1[1], in2[1]);
 	out[2] = _mm_sub_ps(in1[2], in2[2]);
@@ -33,6 +48,9 @@ GLM_FUNC_QUALIFIER void glm_mat4_sub(glm_vec4 const in1[4], glm_vec4 const in2[4
 
 GLM_FUNC_QUALIFIER glm_vec4 glm_mat4_mul_vec4(glm_vec4 const m[4], glm_vec4 v)
 {
+	// Validate input pointer
+	glm::detail::simd::validate_pointer(m, 16);
+
 	__m128 v0 = _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 0, 0, 0));
 	__m128 v1 = _mm_shuffle_ps(v, v, _MM_SHUFFLE(1, 1, 1, 1));
 	__m128 v2 = _mm_shuffle_ps(v, v, _MM_SHUFFLE(2, 2, 2, 2));
@@ -52,6 +70,9 @@ GLM_FUNC_QUALIFIER glm_vec4 glm_mat4_mul_vec4(glm_vec4 const m[4], glm_vec4 v)
 
 GLM_FUNC_QUALIFIER __m128 glm_vec4_mul_mat4(glm_vec4 v, glm_vec4 const m[4])
 {
+	// Validate input pointer
+	glm::detail::simd::validate_pointer(m, 16);
+
 	__m128 i0 = m[0];
 	__m128 i1 = m[1];
 	__m128 i2 = m[2];

@@ -3,6 +3,8 @@
 #include <cassert>
 #include <cstddef>
 #include <type_traits>
+#include <cfenv>
+#include <cmath>
 
 #define GLM_VERSION_MAJOR 1
 #define GLM_VERSION_MINOR 1
@@ -56,6 +58,49 @@
 #if !defined(GLM_MODEL) && GLM_COMPILER != 0
 #	error "GLM_MODEL undefined, your compiler may not be supported by GLM. Add #define GLM_MODEL 0 to ignore this message."
 #endif//GLM_MODEL
+
+///////////////////////////////////////////////////////////////////////////////////
+// Floating point exception handling
+
+// Enable floating point exceptions based on compiler
+#if defined(GLM_FORCE_DEBUG) || defined(GLM_DEBUG)
+#	if GLM_COMPILER & GLM_COMPILER_GCC
+#		// Enable floating point exceptions for GCC
+#		#pragma STDC FENV_ACCESS ON
+#		inline void enable_floating_point_exceptions()
+#		{
+#			feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+#		}
+#		inline void disable_floating_point_exceptions()
+#		{
+#			fedisableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+#		}
+#	elif GLM_COMPILER & GLM_COMPILER_VC
+#		// Enable floating point exceptions for MSVC
+#		#include <float.h>
+#		inline void enable_floating_point_exceptions()
+#		{
+#			unsigned int old_excepts;
+#			_controlfp_s(&old_excepts, 0, 0);
+#			_clearfp();
+#			// Set exception masks for invalid, divide-by-zero, and overflow
+#			unsigned int new_excepts = old_excepts & ~(EM_INVALID | EM_ZERODIVIDE | EM_OVERFLOW);
+#			_controlfp_s(&old_excepts, new_excepts, MCW_EM);
+#		}
+#		inline void disable_floating_point_exceptions()
+#		{
+#			unsigned int old_excepts;
+#			_controlfp_s(&old_excepts, 0, 0);
+#			// Clear exception masks for invalid, divide-by-zero, and overflow
+#			unsigned int new_excepts = old_excepts | (EM_INVALID | EM_ZERODIVIDE | EM_OVERFLOW);
+#			_controlfp_s(&old_excepts, new_excepts, MCW_EM);
+#		}
+#	else
+#		// Default implementation for other compilers
+#		inline void enable_floating_point_exceptions() {}
+#		inline void disable_floating_point_exceptions() {}
+#	endif
+#endif
 
 ///////////////////////////////////////////////////////////////////////////////////
 // C++ Version
