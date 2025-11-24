@@ -37,6 +37,12 @@
 #	define GLM_MESSAGES GLM_DISABLE
 #endif
 
+// Define exception handling support
+// Set to 1 to enable exception handling and diagnostics, 0 to disable
+#ifndef GLM_ENABLE_EXCEPTIONS
+#define GLM_ENABLE_EXCEPTIONS 1
+#endif
+
 ///////////////////////////////////////////////////////////////////////////////////
 // Detect the platform
 

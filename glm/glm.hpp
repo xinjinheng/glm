@@ -112,7 +112,7 @@
 #include <cfloat>
 #include <limits>
 #include <cassert>
-#include "fwd.hpp"
+#include "detail/setup.hpp"
 
 #include "vec2.hpp"
 #include "vec3.hpp"
@@ -126,6 +126,14 @@
 #include "mat4x2.hpp"
 #include "mat4x3.hpp"
 #include "mat4x4.hpp"
+
+// New modules for exception handling and diagnostics
+#ifdef GLM_ENABLE_EXCEPTIONS
+#include "exception.hpp"
+#include "log.hpp"
+#include "diagnostic.hpp"
+#include "timeout.hpp"
+#endif
 
 #include "trigonometric.hpp"
 #include "exponential.hpp"
