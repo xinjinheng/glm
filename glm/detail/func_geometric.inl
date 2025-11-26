@@ -1,5 +1,6 @@
 #include "../exponential.hpp"
 #include "../common.hpp"
+#include "../gtc/exception.hpp"
 
 namespace glm{
 namespace detail
@@ -101,7 +102,14 @@ namespace detail
 		{
 			static_assert(std::numeric_limits<T>::is_iec559, "'normalize' accepts only floating-point inputs");
 
-			return v * inversesqrt(dot(v, v));
+			T const dotProduct = dot(v, v);
+			if(dotProduct <= static_cast<T>(0))
+			{
+				GLM_THROW(glm::exception_severity::ERROR, glm::exception_type::NUMERIC_OVERFLOW, "Normalization of zero-length vector");
+				return vec<L, T, Q>(0);
+			}
+
+			return v * inversesqrt(dotProduct);
 		}
 	};
 

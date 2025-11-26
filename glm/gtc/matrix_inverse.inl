@@ -1,5 +1,7 @@
 /// @ref gtc_matrix_inverse
 
+#include "exception.hpp"
+
 namespace glm
 {
 	template<typename T, qualifier Q>
@@ -30,6 +32,12 @@ namespace glm
 	{
 		T Determinant = m[0][0] * m[1][1] - m[1][0] * m[0][1];
 
+		if(Determinant == static_cast<T>(0))
+		{
+			GLM_THROW(glm::exception_severity::ERROR, glm::exception_type::NUMERIC_OVERFLOW, "Inverse of singular matrix");
+			return mat<2, 2, T, Q>(1);
+		}
+
 		mat<2, 2, T, Q> Inverse(
 			+ m[1][1] / Determinant,
 			- m[0][1] / Determinant,
@@ -42,10 +50,16 @@ namespace glm
 	template<typename T, qualifier Q>
 	GLM_FUNC_QUALIFIER mat<3, 3, T, Q> inverseTranspose(mat<3, 3, T, Q> const& m)
 	{
-		T Determinant =
+		T Determinant = 
 			+ m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
 			- m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
 			+ m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+
+		if(Determinant == static_cast<T>(0))
+		{
+			GLM_THROW(glm::exception_severity::ERROR, glm::exception_type::NUMERIC_OVERFLOW, "Inverse of singular matrix");
+			return mat<3, 3, T, Q>(1);
+		}
 
 		mat<3, 3, T, Q> Inverse;
 		Inverse[0][0] = + (m[1][1] * m[2][2] - m[2][1] * m[1][2]);
