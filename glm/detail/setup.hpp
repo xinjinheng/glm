@@ -38,6 +38,17 @@
 #endif
 
 ///////////////////////////////////////////////////////////////////////////////////
+// Exceptions
+
+#if defined(GLM_FORCE_EXCEPTIONS)
+#	define GLM_EXCEPTIONS GLM_ENABLE
+#elif defined(GLM_FORCE_NO_EXCEPTIONS)
+#	define GLM_EXCEPTIONS GLM_DISABLE
+#else
+#	define GLM_EXCEPTIONS GLM_ENABLE
+#endif
+
+///////////////////////////////////////////////////////////////////////////////////
 // Detect the platform
 
 #include "../simd/platform.h"
